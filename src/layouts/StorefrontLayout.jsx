@@ -1,19 +1,19 @@
+import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import Container from '../components/common/Container.jsx'
+import Footer from '../components/storefront/Footer.jsx'
+import Navbar from '../components/layout/Navbar.jsx'
+import mockCategories from '../data/mockCategories.js'
 
 function StorefrontLayout() {
+  const [searchQuery, setSearchQuery] = useState('')
+
   return (
     <div className="app-shell">
-      <header className="site-header">
-        <Container>
-          <a className="wordmark" href="/" aria-label="AngelicBeauty home">
-            AngelicBeauty
-          </a>
-        </Container>
-      </header>
+      <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       <main className="page-main">
-        <Outlet />
+        <Outlet context={{ searchQuery }} />
       </main>
+      <Footer categories={mockCategories} />
     </div>
   )
 }

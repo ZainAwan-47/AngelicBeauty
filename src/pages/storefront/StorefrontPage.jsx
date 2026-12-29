@@ -1,13 +1,19 @@
-import Container from '../../components/common/Container.jsx'
+import { useOutletContext } from 'react-router-dom'
+import CategorySection from '../../components/storefront/CategorySection.jsx'
+import FeaturedProducts from '../../components/storefront/FeaturedProducts.jsx'
+import HeroCarousel from '../../components/storefront/HeroCarousel.jsx'
+import mockCategories from '../../data/mockCategories.js'
+import mockProducts from '../../data/mockProducts.js'
 
 function StorefrontPage() {
+  const { searchQuery } = useOutletContext()
+
   return (
-    <Container>
-      <section className="placeholder" aria-labelledby="storefront-title">
-        <p className="eyebrow">Customer experience</p>
-        <h1 id="storefront-title">Storefront placeholder</h1>
-      </section>
-    </Container>
+    <>
+      <HeroCarousel products={mockProducts} />
+      <CategorySection categories={mockCategories} />
+      <FeaturedProducts products={mockProducts} searchQuery={searchQuery} />
+    </>
   )
 }
 
