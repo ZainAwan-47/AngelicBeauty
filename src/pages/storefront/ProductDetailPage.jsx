@@ -3,24 +3,40 @@ import { ArrowLeft, Check, MessageCircle, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Container from '../../components/common/Container.jsx'
+import { CatalogError, CatalogLoading } from '../../components/common/CatalogStates.jsx'
 import ProductCard from '../../components/storefront/ProductCard.jsx'
 import SectionLink from '../../components/common/SectionLink.jsx'
-import mockCategories from '../../data/mockCategories.js'
-import mockProducts from '../../data/mockProducts.js'
 import { motionTransitions } from '../../utils/motion.js'
 import { getCategoryName } from '../../utils/catalog.js'
 import { formatPrice } from '../../utils/formatters.js'
 import { createWhatsAppOrderUrl } from '../../utils/whatsapp.js'
+import useCatalogResource from '../../hooks/useCatalogResource.js'
+import {
+  fetchActiveCategories,
+  fetchProductByIdentifier,
+  fetchRelatedProducts,
+} from '../../services/catalogService.js'
 
 function ProductDetailPage() {
   const { productId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const product = mockProducts.find(
-    (item) => item.id === productId && item.isVisible,
-  )
   const shouldReduceMotion = useReducedMotion()
   const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const { data, error, isLoading } = useCatalogResource(
+    async () => {
+      const [categories, product] = await Promise.all([
+        fetchActiveCategories(),
+        fetchProductByIdentifier(productId),
+      ])
+      if (!product) {
+        return { categories, product: null, relatedProducts: [] }
+      }
+      const relatedProducts = await fetchRelatedProducts(product)
+      return { categories, product, relatedProducts }
+    },
+    [productId],
+  )
   const originPathname = location.state?.from?.pathname
   const hasInAppOrigin =
     typeof originPathname === 'string' &&
@@ -45,6 +61,15 @@ function ProductDetailPage() {
     navigate('/shop', { replace: true })
   }
 
+  if (isLoading) {
+    return <CatalogLoading label="Loading product" />
+  }
+  if (error) {
+    return <CatalogError error={error} label="This product could not be loaded." />
+  }
+
+  const { categories, product, relatedProducts } = data
+
   if (!product) {
     return (
       <Container>
@@ -63,13 +88,6 @@ function ProductDetailPage() {
 
   const images = [product.image, ...(product.images ?? [])]
   const selectedImage = images[activeImageIndex] ?? product.image
-  const relatedProducts = mockProducts.filter(
-    (item) =>
-      item.isVisible &&
-      item.isAvailable &&
-      item.categoryId === product.categoryId &&
-      item.id !== product.id,
-  )
   const isOnSale = product.originalPrice > product.price
 
   return (
@@ -88,7 +106,13 @@ function ProductDetailPage() {
         <section className="product-detail" aria-labelledby="product-title">
           <div className="detail-gallery">
             <div className="detail-main-image">
-              <img src={selectedImage} alt={product.name} />
+              <img
+                src={selectedImage}
+                alt={product.name}
+                onError={(event) => {
+                  event.currentTarget.style.display = 'none'
+                }}
+              />
             </div>
             {images.length > 1 && (
               <div className="detail-thumbnails" aria-label="Product images">
@@ -131,7 +155,7 @@ function ProductDetailPage() {
             <p className="detail-category">
               Category
               <SectionLink to={`/categories/${encodeURIComponent(product.categoryId)}`}>
-                {getCategoryName(product.categoryId, mockCategories)}
+                {getCategoryName(product.categoryId, categories)}
               </SectionLink>
             </p>
             {product.isAvailable ? (
@@ -170,7 +194,7 @@ function ProductDetailPage() {
                 <ProductCard
                   key={relatedProduct.id}
                   product={relatedProduct}
-                  categories={mockCategories}
+                  categories={categories}
                   index={index}
                 />
               ))}

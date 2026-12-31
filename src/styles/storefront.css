@@ -1477,6 +1477,38 @@
   display: inline-block;
 }
 
+.catalog-loading {
+  display: flex;
+  min-height: 18rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.catalog-loading-mark {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgb(214 189 133 / 32%);
+  animation: catalog-loading-pulse 1.4s ease-out infinite;
+}
+
+.catalog-error-state {
+  margin-block: var(--space-16);
+}
+
+@keyframes catalog-loading-pulse {
+  70% {
+    box-shadow: 0 0 0 0.5rem rgb(214 189 133 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(214 189 133 / 0%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-intro__emblem .wing-emblem__left,
   .brand-intro__emblem .wing-emblem__right,

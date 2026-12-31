@@ -3,12 +3,16 @@ import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Container from '../../components/common/Container.jsx'
+import { CatalogError, CatalogLoading } from '../../components/common/CatalogStates.jsx'
 import ProductCard from '../../components/storefront/ProductCard.jsx'
-import mockCategories from '../../data/mockCategories.js'
-import mockProducts from '../../data/mockProducts.js'
 import { motionTransitions } from '../../utils/motion.js'
 import { matchesProductSearch, sortProducts } from '../../utils/catalog.js'
 import { formatPrice } from '../../utils/formatters.js'
+import useCatalogResource from '../../hooks/useCatalogResource.js'
+import {
+  fetchActiveCategories,
+  fetchVisibleProducts,
+} from '../../services/catalogService.js'
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -33,6 +37,16 @@ function readPrice(searchParams, key, fallback) {
 function ShopCatalogPage({ searchQuery, setSearchQuery }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const shouldReduceMotion = useReducedMotion()
+  const { data: catalog, error, isLoading } = useCatalogResource(
+    async () => {
+      const [categories, products] = await Promise.all([
+        fetchActiveCategories(),
+        fetchVisibleProducts(),
+      ])
+      return { categories, products }
+    },
+    [],
+  )
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [activeRangeHandle, setActiveRangeHandle] = useState('maximum')
   const activeRangeHandleRef = useRef('maximum')
@@ -50,13 +64,21 @@ function ShopCatalogPage({ searchQuery, setSearchQuery }) {
   const isPriceRangeActive =
     minimumPrice !== minimumAllowedPrice ||
     maximumPrice !== maximumAllowedPrice
-  const visibleProducts = mockProducts.filter((product) => product.isVisible)
+  if (isLoading) {
+    return <CatalogLoading label="Loading the collection" />
+  }
+  if (error) {
+    return <CatalogError error={error} label="The collection could not be loaded." />
+  }
+
+  const categories = catalog.categories
+  const visibleProducts = catalog.products.filter((product) => product.isVisible)
   const filteredProducts = visibleProducts.filter(
     (product) =>
       product.price >= minimumPrice &&
       product.price <= maximumPrice &&
       (!saleOnly || (product.isAvailable && product.originalPrice > product.price)) &&
-      matchesProductSearch(product, mockCategories, searchQuery),
+      matchesProductSearch(product, categories, searchQuery),
   )
   const sortedProducts = sortProducts(filteredProducts, selectedSort)
   const activeFilterCount = [
@@ -407,7 +429,7 @@ function ShopCatalogPage({ searchQuery, setSearchQuery }) {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  categories={mockCategories}
+                  categories={categories}
                   index={index}
                 />
               ))}

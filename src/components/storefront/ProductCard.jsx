@@ -37,6 +37,9 @@ function ProductCard({ product, categories, index = 0 }) {
             src={product.image}
             alt=""
             loading="lazy"
+            onError={(event) => {
+              event.currentTarget.style.display = 'none'
+            }}
           />
           <div className="product-badges">
             {!product.isAvailable && (

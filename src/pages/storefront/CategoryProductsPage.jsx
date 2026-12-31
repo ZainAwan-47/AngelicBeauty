@@ -2,18 +2,22 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, Search, X } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Container from '../../components/common/Container.jsx'
+import { CatalogError, CatalogLoading } from '../../components/common/CatalogStates.jsx'
 import ProductCard from '../../components/storefront/ProductCard.jsx'
-import mockCategories from '../../data/mockCategories.js'
-import mockProducts from '../../data/mockProducts.js'
 import { motionTransitions } from '../../utils/motion.js'
 import { matchesProductSearch } from '../../utils/catalog.js'
+import useCatalogResource from '../../hooks/useCatalogResource.js'
+import { fetchProductsByCategory } from '../../services/catalogService.js'
 
 function CategoryProductsPage() {
   const { categoryId } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') ?? ''
   const shouldReduceMotion = useReducedMotion()
-  const category = mockCategories.find((item) => item.id === categoryId)
+  const { data, error, isLoading } = useCatalogResource(
+    () => fetchProductsByCategory(categoryId),
+    [categoryId],
+  )
 
   function updateSearch(value) {
     const nextParams = new URLSearchParams(searchParams)
@@ -25,7 +29,14 @@ function CategoryProductsPage() {
     setSearchParams(nextParams, { replace: true })
   }
 
-  if (!category) {
+  if (isLoading) {
+    return <CatalogLoading label="Loading category" />
+  }
+  if (error) {
+    return <CatalogError error={error} label="This category could not be loaded." />
+  }
+
+  if (!data) {
     return (
       <section className="category-not-found catalog-empty-state" role="status">
         <p className="eyebrow">Category not found</p>
@@ -39,11 +50,9 @@ function CategoryProductsPage() {
     )
   }
 
-  const categoryProducts = mockProducts.filter(
-    (product) => product.isVisible && product.categoryId === category.id,
-  )
+  const { category, products: categoryProducts } = data
   const matchingProducts = categoryProducts.filter((product) =>
-    matchesProductSearch(product, mockCategories, searchQuery),
+    matchesProductSearch(product, [category], searchQuery),
   )
 
   return (
@@ -101,7 +110,7 @@ function CategoryProductsPage() {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  categories={mockCategories}
+                  categories={[category]}
                   index={index}
                 />
               ))}

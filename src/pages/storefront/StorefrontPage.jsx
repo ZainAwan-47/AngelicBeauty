@@ -1,15 +1,35 @@
 import FeaturedProducts from '../../components/storefront/FeaturedProducts.jsx'
 import HeroCarousel from '../../components/storefront/HeroCarousel.jsx'
-import mockCategories from '../../data/mockCategories.js'
-import mockProducts from '../../data/mockProducts.js'
+import { CatalogError, CatalogLoading } from '../../components/common/CatalogStates.jsx'
+import useCatalogResource from '../../hooks/useCatalogResource.js'
+import {
+  fetchActiveCategories,
+  fetchVisibleProducts,
+} from '../../services/catalogService.js'
 
 function StorefrontPage() {
+  const { data, error, isLoading } = useCatalogResource(async () => {
+    const [categories, products] = await Promise.all([
+      fetchActiveCategories(),
+      fetchVisibleProducts(),
+    ])
+    return { categories, products }
+  }, [])
+
+  if (isLoading) {
+    return <CatalogLoading label="Loading the AngelicPicks edit" />
+  }
+
+  if (error) {
+    return <CatalogError error={error} label="The collection could not be loaded." />
+  }
+
   return (
     <>
-      <HeroCarousel products={mockProducts} categories={mockCategories} />
+      <HeroCarousel products={data.products} categories={data.categories} />
       <FeaturedProducts
-        products={mockProducts}
-        categories={mockCategories}
+        products={data.products}
+        categories={data.categories}
       />
     </>
   )
