@@ -10,34 +10,37 @@ function useScrollRestoration() {
   const navigationType = useNavigationType()
   const shouldReduceMotion = useReducedMotion()
   const previousPathname = useRef(location.pathname)
-  const previousLocationKey = useRef(location.key)
+  const previousRouteKey = useRef(`${location.pathname}${location.search}`)
   const pendingFrame = useRef(0)
-  const scrollKey = `${scrollStoragePrefix}${location.key}`
+  const routeKey = `${scrollStoragePrefix}${location.pathname}${location.search}`
 
   useLayoutEffect(() => {
-    if (previousLocationKey.current !== location.key) {
+    const nextRouteKey = `${location.pathname}${location.search}`
+    if (previousRouteKey.current !== nextRouteKey) {
       if (pendingFrame.current) {
         window.cancelAnimationFrame(pendingFrame.current)
         pendingFrame.current = 0
       }
       sessionStorage.setItem(
-        `${scrollStoragePrefix}${previousLocationKey.current}`,
+        `${scrollStoragePrefix}${previousRouteKey.current}`,
         String(window.scrollY),
       )
     }
 
     const pathChanged = previousPathname.current !== location.pathname
-    const directProductRoute =
-      location.pathname.startsWith('/products/') &&
-      !location.state?.from?.pathname
     let delayedRestoreId
+    let lateRestoreId
+    let finalRestoreId
+    let secondRestoreFrame
+    const savedPosition = navigationType === 'POP'
+      ? sessionStorage.getItem(
+          `angelicpicks-origin:${location.pathname}${location.search}`,
+        )
+      : null
 
     function restoreScrollPosition() {
-      const savedPosition = directProductRoute
-        ? null
-        : sessionStorage.getItem(scrollKey)
-      const top = savedPosition === null ? 0 : Number(savedPosition)
-
+      if (savedPosition === null) return
+      const top = Number(savedPosition)
       window.scrollTo({
         top: Number.isFinite(top) ? top : 0,
         left: 0,
@@ -46,8 +49,10 @@ function useScrollRestoration() {
     }
 
     if (navigationType === 'POP') {
-      restoreScrollPosition()
-      if (pathChanged && !directProductRoute) {
+      if (savedPosition !== null) {
+        secondRestoreFrame = window.requestAnimationFrame(() => {
+          restoreScrollPosition()
+        })
         const transitionDelay = shouldReduceMotion
           ? 0
           : motionTransitions.page.duration * 1000 + 60
@@ -55,21 +60,39 @@ function useScrollRestoration() {
           restoreScrollPosition,
           transitionDelay,
         )
+        lateRestoreId = window.setTimeout(
+          restoreScrollPosition,
+          180,
+        )
+        finalRestoreId = window.setTimeout(
+          restoreScrollPosition,
+          650,
+        )
+      } else if (pathChanged) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       }
     } else if (pathChanged) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     }
 
     previousPathname.current = location.pathname
-    previousLocationKey.current = location.key
+    previousRouteKey.current = nextRouteKey
 
-    return () => window.clearTimeout(delayedRestoreId)
+    return () => {
+      window.clearTimeout(delayedRestoreId)
+      window.clearTimeout(lateRestoreId)
+      window.clearTimeout(finalRestoreId)
+      if (secondRestoreFrame) {
+        window.cancelAnimationFrame(secondRestoreFrame)
+      }
+    }
   }, [
     location.key,
     location.pathname,
+    location.search,
     location.state,
     navigationType,
-    scrollKey,
+    routeKey,
     shouldReduceMotion,
   ])
 
@@ -88,7 +111,7 @@ function useScrollRestoration() {
         window.cancelAnimationFrame(pendingFrame.current)
         pendingFrame.current = 0
       }
-      sessionStorage.setItem(scrollKey, String(window.scrollY))
+      sessionStorage.setItem(routeKey, String(window.scrollY))
     }
 
     function saveScrollPosition() {
@@ -96,7 +119,7 @@ function useScrollRestoration() {
         return
       }
       pendingFrame.current = window.requestAnimationFrame(() => {
-        sessionStorage.setItem(scrollKey, String(window.scrollY))
+        sessionStorage.setItem(routeKey, String(window.scrollY))
         pendingFrame.current = 0
       })
     }
@@ -112,7 +135,7 @@ function useScrollRestoration() {
         pendingFrame.current = 0
       }
     }
-  }, [scrollKey])
+  }, [routeKey])
 }
 
 export default useScrollRestoration

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Flame, Sparkles, Star, Tag, TrendingUp } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { motionTransitions } from '../../utils/motion.js'
 import { formatPrice } from '../../utils/formatters.js'
@@ -10,6 +10,23 @@ function ProductCard({ product, categories, index = 0 }) {
   const shouldReduceMotion = useReducedMotion()
   const location = useLocation()
   const isOnSale = product.originalPrice > product.price
+  const manualBadgeIcons = {
+    flame: Flame,
+    trending: TrendingUp,
+    star: Star,
+    sparkles: Sparkles,
+    tag: Tag,
+  }
+  const ManualBadgeIcon = manualBadgeIcons[product.manualBadgeIcon]
+
+  function rememberOrigin() {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem(
+        `angelicpicks-origin:${location.pathname}${location.search}`,
+        String(window.scrollY),
+      )
+    }
+  }
 
   return (
     <motion.article
@@ -29,6 +46,7 @@ function ProductCard({ product, categories, index = 0 }) {
         className="product-card-link"
         to={`/products/${product.id}`}
         state={createProductNavigationState(location)}
+        onClick={rememberOrigin}
         aria-label={`View ${product.name}`}
       >
         <div className="product-image-wrap">
@@ -42,13 +60,17 @@ function ProductCard({ product, categories, index = 0 }) {
             }}
           />
           <div className="product-badges">
-            {!product.isAvailable && (
+            {ManualBadgeIcon ? (
+              <span className="product-badge product-badge--manual" aria-label={`${product.manualBadgeIcon} badge`}>
+                <ManualBadgeIcon aria-hidden="true" size={14} />
+              </span>
+            ) : !product.isAvailable ? (
               <span className="product-badge product-badge--unavailable">Sold out</span>
-            )}
-            {product.isAvailable && isOnSale && <span className="product-badge">Sale</span>}
-            {product.isAvailable && product.isFeatured && (
+            ) : isOnSale ? (
+              <span className="product-badge">Sale</span>
+            ) : product.isFeatured ? (
               <span className="product-badge product-badge--featured">Featured</span>
-            )}
+            ) : null}
           </div>
           <span className="product-quick-link">
             View product
@@ -67,6 +89,21 @@ function ProductCard({ product, categories, index = 0 }) {
             {isOnSale && <del>{formatPrice(product.originalPrice)}</del>}
           </div>
         </div>
+        <span
+          className={`product-card-availability${product.isAvailable ? '' : ' is-unavailable'}`}
+        >
+          {product.isAvailable ? 'Available' : 'Sold out'}
+        </span>
+        {product.stockIndicatorEnabled &&
+          Number.isInteger(product.stockQuantity) &&
+          product.stockQuantity >= 0 && (
+            <span
+              className="stock-indicator"
+              style={{ '--stock-color': product.stockColor || '#2f7d4a' }}
+            >
+              {product.stockQuantity} left
+            </span>
+          )}
       </Link>
     </motion.article>
   )

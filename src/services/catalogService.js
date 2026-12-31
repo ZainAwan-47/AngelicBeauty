@@ -3,6 +3,10 @@ import { supabase, supabaseConfigurationError } from '../lib/supabaseClient.js'
 const cache = new Map()
 const cacheDuration = 60 * 1000
 
+export function invalidateCatalogCache() {
+  cache.clear()
+}
+
 function readCache(key) {
   const entry = cache.get(key)
   if (entry && Date.now() - entry.createdAt < cacheDuration) {
@@ -57,6 +61,13 @@ function normalizeProduct(product) {
     isBannerEligible: Boolean(product.is_banner_eligible),
     isAvailable: Boolean(product.is_available),
     isVisible: Boolean(product.is_visible),
+    displayOrder: Number(product.display_order ?? 0),
+    stockIndicatorEnabled: Boolean(product.stock_indicator_enabled),
+    stockQuantity:
+      product.stock_quantity === null || product.stock_quantity === undefined
+        ? null
+        : Number(product.stock_quantity),
+    stockColor: product.stock_color ?? null,
     createdAt: product.created_at,
   }
 }
@@ -107,6 +118,9 @@ export async function fetchVisibleProducts() {
       is_available,
       is_visible,
       display_order,
+      stock_indicator_enabled,
+      stock_quantity,
+      stock_color,
       created_at,
       categories ( slug )
     `)
@@ -169,6 +183,9 @@ export async function fetchProductByIdentifier(identifier) {
       is_available,
       is_visible,
       display_order,
+      stock_indicator_enabled,
+      stock_quantity,
+      stock_color,
       created_at,
       categories ( slug )
     `)
@@ -213,4 +230,67 @@ export async function searchVisibleProducts(query) {
       .toLocaleLowerCase()
       .includes(normalizedQuery),
   )
+}
+
+export async function fetchPublicHomepageSections() {
+  const key = 'public-homepage-sections'
+  const cached = readCache(key)
+  if (cached) return cached
+
+  const client = getSupabaseOrThrow()
+  const [sectionsResult, membershipsResult] = await Promise.all([
+    client
+      .from('homepage_sections')
+      .select('id, heading, icon, is_active, display_order')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true }),
+    client
+      .from('homepage_section_products')
+      .select('section_id, product_id, display_order')
+      .order('display_order', { ascending: true }),
+  ])
+  if (sectionsResult.error) {
+    if (sectionsResult.error.code === 'PGRST205') return writeCache(key, [])
+    throw new Error(`Unable to load homepage sections: ${sectionsResult.error.message}`)
+  }
+  if (membershipsResult.error) {
+    if (membershipsResult.error.code === 'PGRST205') return writeCache(key, [])
+    throw new Error(`Unable to load homepage sections: ${membershipsResult.error.message}`)
+  }
+
+  const products = await fetchVisibleProducts()
+  const eligible = new Map(
+    products
+      .filter((product) => product.isAvailable && product.isVisible)
+      .map((product) => [product.id, product]),
+  )
+
+  const sections = (sectionsResult.data ?? []).map((section) => {
+    const selectedIds = (membershipsResult.data ?? [])
+      .filter((membership) => membership.section_id === section.id)
+      .sort((first, second) => first.display_order - second.display_order)
+      .map((membership) => membership.product_id)
+
+    return {
+      id: section.id,
+      heading: section.heading,
+      icon: section.icon,
+      isActive: section.is_active,
+      displayOrder: section.display_order,
+      products: selectedIds
+        .map((productId) => {
+          const product = eligible.get(productId)
+          return product
+            ? {
+                ...product,
+                manualBadgeIcon: section.icon === 'none' ? null : section.icon,
+              }
+            : null
+        })
+        .filter(Boolean)
+        .slice(0, 6),
+    }
+  })
+
+  return writeCache(key, sections)
 }

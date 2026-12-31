@@ -158,6 +158,21 @@ function ProductDetailPage() {
                 {getCategoryName(product.categoryId, categories)}
               </SectionLink>
             </p>
+            {Number.isFinite(product.displayOrder) && (
+              <p className="detail-display-order">
+                <strong>{product.displayOrder} Sold</strong>
+              </p>
+            )}
+            {product.stockIndicatorEnabled &&
+              Number.isInteger(product.stockQuantity) &&
+              product.stockQuantity >= 0 && (
+                <p
+                  className="detail-stock-indicator"
+                  style={{ '--stock-color': product.stockColor || '#2f7d4a' }}
+                >
+                  {product.stockQuantity} left
+                </p>
+              )}
             {product.isAvailable ? (
               <a
                 className="button button--primary whatsapp-order-button"

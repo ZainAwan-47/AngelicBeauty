@@ -4,16 +4,18 @@ import { CatalogError, CatalogLoading } from '../../components/common/CatalogSta
 import useCatalogResource from '../../hooks/useCatalogResource.js'
 import {
   fetchActiveCategories,
+  fetchPublicHomepageSections,
   fetchVisibleProducts,
 } from '../../services/catalogService.js'
 
 function StorefrontPage() {
   const { data, error, isLoading } = useCatalogResource(async () => {
-    const [categories, products] = await Promise.all([
+    const [categories, products, homepageSections] = await Promise.all([
       fetchActiveCategories(),
       fetchVisibleProducts(),
+      fetchPublicHomepageSections(),
     ])
-    return { categories, products }
+    return { categories, products, homepageSections }
   }, [])
 
   if (isLoading) {
@@ -30,6 +32,7 @@ function StorefrontPage() {
       <FeaturedProducts
         products={data.products}
         categories={data.categories}
+        sections={data.homepageSections}
       />
     </>
   )

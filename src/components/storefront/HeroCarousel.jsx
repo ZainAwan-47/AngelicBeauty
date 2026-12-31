@@ -101,6 +101,14 @@ function HeroCarousel({ products, categories }) {
                   className="button button--primary hero-cta"
                   to={`/products/${activeProduct.id}`}
                   state={createProductNavigationState(location)}
+                  onClick={() => {
+                    if (typeof window !== 'undefined') {
+                      window.sessionStorage.setItem(
+                        `angelicpicks-origin:${location.pathname}${location.search}`,
+                        String(window.scrollY),
+                      )
+                    }
+                  }}
                 >
                   Explore Now
                   <ArrowUpRight aria-hidden="true" size={17} />

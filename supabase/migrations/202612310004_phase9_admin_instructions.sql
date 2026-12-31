@@ -1,0 +1,5 @@
+-- Add authorized admins after creating their Supabase Auth account.
+-- Example:
+-- insert into public.admin_users (user_id)
+-- values ('00000000-0000-0000-0000-000000000000')
+-- on conflict (user_id) do nothing;
