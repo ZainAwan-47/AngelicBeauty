@@ -1,27 +1,31 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Menu, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Container from '../common/Container.jsx'
+import BrandLogo from '../common/BrandLogo.jsx'
 import SectionLink from '../common/SectionLink.jsx'
 import { motionTransitions } from '../../utils/motion.js'
 
 const navigationItems = [
   { label: 'Home', to: '/' },
-  { label: 'Shop All', to: '/#featured' },
-  { label: 'Categories', to: '/#categories' },
+  { label: 'Shop All', to: '/shop' },
+  { label: 'Categories', to: '/categories' },
 ]
 
-function NavigationLinks({ activeHash, onNavigate, className = '' }) {
+function NavigationLinks({
+  onNavigate,
+  className = '',
+}) {
   const location = useLocation()
 
   return (
     <nav className={className} aria-label="Main navigation">
       {navigationItems.map((item) => {
         const isCurrent =
-          item.to === '/'
-            ? location.pathname === '/' && !activeHash
-            : activeHash === item.to.slice(1)
+          item.to === '/categories'
+            ? location.pathname.startsWith('/categories')
+            : location.pathname === item.to
 
         return (
           <SectionLink
@@ -70,7 +74,7 @@ function ProductSearch({
       onSubmit={onSubmit}
     >
       <input
-        type="search"
+        type={isMobile ? 'text' : 'search'}
         aria-label="Search products"
         placeholder="Search products"
         value={searchQuery}
@@ -90,7 +94,7 @@ function Navbar({ searchQuery, onSearchChange }) {
   )
   const shouldReduceMotion = useReducedMotion()
   const location = useLocation()
-  const activeHash = location.hash
+  const navigate = useNavigate()
   const closeMenu = () => setIsMenuOpen(false)
 
   useEffect(() => {
@@ -104,21 +108,25 @@ function Navbar({ searchQuery, onSearchChange }) {
   function handleSearchSubmit(event) {
     event.preventDefault()
     closeMenu()
-    document.getElementById('featured')?.scrollIntoView({
-      behavior: shouldReduceMotion ? 'instant' : 'smooth',
-    })
+    const params = new URLSearchParams(location.search)
+    if (searchQuery.trim()) {
+      params.set('search', searchQuery.trim())
+    } else {
+      params.delete('search')
+    }
+    const queryString = params.toString()
+    navigate(`/shop${queryString ? `?${queryString}` : ''}`)
   }
 
   return (
     <header className="site-header">
       <Container className="navbar">
-        <SectionLink className="wordmark" to="/" aria-label="AngelicBeauty home" onClick={closeMenu}>
-          AngelicBeauty
+        <SectionLink className="wordmark" to="/" aria-label="AngelicPicks home" onClick={closeMenu}>
+          <BrandLogo />
         </SectionLink>
 
         <NavigationLinks
           className="desktop-nav"
-          activeHash={activeHash}
         />
 
         <div className="navbar-actions">
@@ -166,27 +174,32 @@ function Navbar({ searchQuery, onSearchChange }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={shouldReduceMotion ? { duration: 0 } : motionTransitions.navigation}
-            layout={!shouldReduceMotion}
           >
             <Container className="mobile-panel-content">
+              <div
+                className={`mobile-search-slot${isSearchOpen ? ' is-open' : ''}`}
+                aria-hidden={!isSearchOpen}
+              >
+                <div className="mobile-search-slot-content">
+                  <AnimatePresence initial={false}>
+                    {isSearchOpen && (
+                      <ProductSearch
+                        isMobile
+                        onSearchChange={onSearchChange}
+                        onSubmit={handleSearchSubmit}
+                        searchQuery={searchQuery}
+                        shouldReduceMotion={shouldReduceMotion}
+                      />
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
               {isMenuOpen && (
                 <NavigationLinks
                   className="mobile-nav"
-                  activeHash={activeHash}
                   onNavigate={closeMenu}
                 />
               )}
-              <AnimatePresence initial={false}>
-                {isSearchOpen && (
-                  <ProductSearch
-                    isMobile
-                    onSearchChange={onSearchChange}
-                    onSubmit={handleSearchSubmit}
-                    searchQuery={searchQuery}
-                    shouldReduceMotion={shouldReduceMotion}
-                  />
-                )}
-              </AnimatePresence>
             </Container>
           </motion.div>
         )}

@@ -1,23 +1,54 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 import Container from '../common/Container.jsx'
 import { motionTransitions } from '../../utils/motion.js'
 import ProductCard from './ProductCard.jsx'
 
-function FeaturedProducts({ products, searchQuery }) {
-  const shouldReduceMotion = useReducedMotion()
-  const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
-  const visibleProducts = products.filter((product) => {
-    if (!product.isAvailable || !product.isFeatured) {
-      return false
-    }
+const sectionHeadings = [
+  'Trending Now',
+  'You Might Like',
+  'The Beauty Edit',
+  'Worth Discovering',
+  'Curated for You',
+]
 
-    return (
-      normalizedQuery.length === 0 ||
-      `${product.name} ${product.category} ${product.description}`
-        .toLocaleLowerCase()
-        .includes(normalizedQuery)
-    )
-  })
+const headingStorageKey = 'angelic-beauty-home-heading'
+
+function selectHeading() {
+  const previousHeading = window.sessionStorage.getItem(headingStorageKey)
+  const availableHeadings = sectionHeadings.filter(
+    (heading) => heading !== previousHeading,
+  )
+  const heading =
+    availableHeadings[Math.floor(Math.random() * availableHeadings.length)]
+
+  return heading
+}
+
+function selectProducts(products, count) {
+  const eligibleProducts = products.filter(
+    (product) => product.isVisible && product.isAvailable,
+  )
+
+  for (let index = eligibleProducts.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[eligibleProducts[index], eligibleProducts[randomIndex]] = [
+      eligibleProducts[randomIndex],
+      eligibleProducts[index],
+    ]
+  }
+
+  return eligibleProducts.slice(0, count)
+}
+
+function FeaturedProducts({ products, categories }) {
+  const shouldReduceMotion = useReducedMotion()
+  const [visibleProducts] = useState(() => selectProducts(products, 8))
+  const [heading] = useState(selectHeading)
+
+  useEffect(() => {
+    window.sessionStorage.setItem(headingStorageKey, heading)
+  }, [heading])
 
   return (
     <motion.section
@@ -33,24 +64,27 @@ function FeaturedProducts({ products, searchQuery }) {
         <div className="section-heading">
           <div>
             <p className="eyebrow">Selected for you</p>
-            <h2 id="featured-title">The beauty edit</h2>
+            <h2 id="featured-title">{heading}</h2>
           </div>
           <p className="section-intro">
-            {searchQuery
-              ? `Showing results for “${searchQuery}”.`
-              : 'A small collection of everyday favourites and thoughtful discoveries.'}
+            A small collection of everyday favourites and thoughtful discoveries.
           </p>
         </div>
 
         {visibleProducts.length > 0 ? (
           <div className="product-grid">
             {visibleProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                categories={categories}
+                index={index}
+              />
             ))}
           </div>
         ) : (
           <p className="empty-search" role="status">
-            No featured products match that search. Try another name or category.
+            New pieces are on their way. Please explore the full collection.
           </p>
         )}
       </Container>

@@ -1,6 +1,8 @@
 import { ArrowUpRight } from 'lucide-react'
 import Container from '../common/Container.jsx'
+import BrandLogo from '../common/BrandLogo.jsx'
 import SectionLink from '../common/SectionLink.jsx'
+import { whatsappContactUrl } from '../../utils/whatsapp.js'
 
 function Footer({ categories }) {
   return (
@@ -8,8 +10,8 @@ function Footer({ categories }) {
       <Container>
         <div className="footer-main">
           <div className="footer-brand">
-            <SectionLink className="wordmark" to="/" aria-label="AngelicBeauty home">
-              AngelicBeauty
+            <SectionLink className="wordmark" to="/" aria-label="AngelicPicks home">
+              <BrandLogo />
             </SectionLink>
             <p>A considered collection for the rituals that feel like your own.</p>
           </div>
@@ -18,12 +20,16 @@ function Footer({ categories }) {
             <div className="footer-nav-group">
               <h2>Explore</h2>
               <SectionLink to="/">Home</SectionLink>
-              <SectionLink to="/#featured">Shop All</SectionLink>
+              <SectionLink to="/shop">Shop All</SectionLink>
+              <SectionLink to="/categories">All categories</SectionLink>
             </div>
             <div className="footer-nav-group">
               <h2>Categories</h2>
               {categories.map((category) => (
-                <SectionLink key={category.id} to="/#categories">
+                <SectionLink
+                  key={category.id}
+                  to={`/categories/${encodeURIComponent(category.id)}`}
+                >
                   {category.name}
                 </SectionLink>
               ))}
@@ -32,15 +38,15 @@ function Footer({ categories }) {
 
           <div className="footer-contact">
             <h2>Here to help</h2>
-            <span>
-              WhatsApp contact coming soon
+            <a href={whatsappContactUrl} target="_blank" rel="noreferrer">
+              Contact us on WhatsApp
               <ArrowUpRight aria-hidden="true" size={15} />
-            </span>
+            </a>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} AngelicBeauty</span>
+          <span>© {new Date().getFullYear()} AngelicPicks</span>
           <span>Made for your everyday ritual.</span>
         </div>
       </Container>

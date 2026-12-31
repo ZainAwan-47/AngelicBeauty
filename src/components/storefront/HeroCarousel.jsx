@@ -1,16 +1,21 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDownRight, ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { ArrowUpRight, ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import Container from '../common/Container.jsx'
-import Button from '../ui/Button.jsx'
 import { motionTransitions } from '../../utils/motion.js'
 import { formatPrice } from '../../utils/formatters.js'
+import { getCategoryName } from '../../utils/catalog.js'
+import createProductNavigationState from '../../utils/productNavigation.js'
 
 const autoplayDelay = 6500
 
 function selectBannerProducts(products, count) {
   const eligibleProducts = products.filter(
-    (product) => product.isBannerEligible && product.isAvailable,
+    (product) =>
+      product.isVisible &&
+      product.isBannerEligible &&
+      product.isAvailable,
   )
 
   for (let index = eligibleProducts.length - 1; index > 0; index -= 1) {
@@ -24,12 +29,13 @@ function selectBannerProducts(products, count) {
   return eligibleProducts.slice(0, count)
 }
 
-function HeroCarousel({ products }) {
+function HeroCarousel({ products, categories }) {
   const [slides] = useState(() => selectBannerProducts(products, 3))
   const [activeIndex, setActiveIndex] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const shouldReduceMotion = useReducedMotion()
+  const location = useLocation()
   const activeProduct = slides[activeIndex]
 
   useEffect(() => {
@@ -91,17 +97,14 @@ function HeroCarousel({ products }) {
                 <h1>{activeProduct.name}</h1>
                 <p className="hero-description">{activeProduct.description}</p>
                 <p className="hero-price">{formatPrice(activeProduct.price)}</p>
-                <Button
-                  className="hero-cta"
-                  onClick={() =>
-                    document.getElementById('featured')?.scrollIntoView({
-                      behavior: shouldReduceMotion ? 'instant' : 'smooth',
-                    })
-                  }
+                <Link
+                  className="button button--primary hero-cta"
+                  to={`/products/${activeProduct.id}`}
+                  state={createProductNavigationState(location)}
                 >
-                  Explore product
-                  <ArrowDownRight aria-hidden="true" size={17} />
-                </Button>
+                  Explore Now
+                  <ArrowUpRight aria-hidden="true" size={17} />
+                </Link>
               </div>
 
               <motion.div
@@ -118,7 +121,7 @@ function HeroCarousel({ products }) {
                   draggable="false"
                 />
                 <span className="hero-image-caption">
-                  AngelicBeauty / {activeProduct.category}
+                  AngelicPicks / {getCategoryName(activeProduct.categoryId, categories)}
                 </span>
               </motion.div>
             </motion.article>

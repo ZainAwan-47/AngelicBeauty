@@ -4,7 +4,12 @@ import Container from '../common/Container.jsx'
 import SectionLink from '../common/SectionLink.jsx'
 import { motionTransitions } from '../../utils/motion.js'
 
-function CategorySection({ categories }) {
+function CategorySection({
+  categories,
+  eyebrow = 'Find your ritual',
+  title = 'Explore the edit',
+  description = 'Thoughtful essentials for the moments that make a routine your own.',
+}) {
   const shouldReduceMotion = useReducedMotion()
 
   return (
@@ -20,12 +25,10 @@ function CategorySection({ categories }) {
       <Container>
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Find your ritual</p>
-            <h2 id="categories-title">Explore the edit</h2>
+            <p className="eyebrow">{eyebrow}</p>
+            <h1 id="categories-title">{title}</h1>
           </div>
-          <p className="section-intro">
-            Thoughtful essentials for the moments that make a routine your own.
-          </p>
+          <p className="section-intro">{description}</p>
         </div>
 
         <div className="category-grid">
@@ -44,7 +47,7 @@ function CategorySection({ categories }) {
             >
               <SectionLink
                 className="category-link"
-                to="/#featured"
+                to={`/categories/${encodeURIComponent(category.id)}`}
                 aria-label={`Explore ${category.name}`}
               >
                 <div className="category-image-wrap">
