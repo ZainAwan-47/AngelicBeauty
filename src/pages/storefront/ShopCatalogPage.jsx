@@ -6,7 +6,11 @@ import Container from '../../components/common/Container.jsx'
 import { CatalogError, CatalogLoading } from '../../components/common/CatalogStates.jsx'
 import ProductCard from '../../components/storefront/ProductCard.jsx'
 import { motionTransitions } from '../../utils/motion.js'
-import { matchesProductSearch, sortProducts } from '../../utils/catalog.js'
+import {
+  isProductAvailable,
+  matchesProductSearch,
+  sortProducts,
+} from '../../utils/catalog.js'
 import { formatPrice } from '../../utils/formatters.js'
 import useCatalogResource from '../../hooks/useCatalogResource.js'
 import {
@@ -77,7 +81,7 @@ function ShopCatalogPage({ searchQuery, setSearchQuery }) {
     (product) =>
       product.price >= minimumPrice &&
       product.price <= maximumPrice &&
-      (!saleOnly || (product.isAvailable && product.originalPrice > product.price)) &&
+      (!saleOnly || (isProductAvailable(product) && product.originalPrice > product.price)) &&
       matchesProductSearch(product, categories, searchQuery),
   )
   const sortedProducts = sortProducts(filteredProducts, selectedSort)

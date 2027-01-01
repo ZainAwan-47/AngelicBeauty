@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import Container from '../common/Container.jsx'
 import { motionTransitions } from '../../utils/motion.js'
+import { isProductAvailable } from '../../utils/catalog.js'
 import ProductCard from './ProductCard.jsx'
 
 const sectionHeadings = [
@@ -27,7 +28,7 @@ function selectHeading() {
 
 function selectProducts(products, count) {
   const eligibleProducts = products.filter(
-    (product) => product.isVisible && product.isAvailable,
+    (product) => product.isVisible && isProductAvailable(product),
   )
 
   for (let index = eligibleProducts.length - 1; index > 0; index -= 1) {

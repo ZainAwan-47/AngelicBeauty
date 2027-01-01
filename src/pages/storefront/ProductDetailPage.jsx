@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, Check, MessageCircle, X } from 'lucide-react'
+import { ArrowLeft, Check, MessageCircle, Share2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Container from '../../components/common/Container.jsx'
@@ -7,7 +7,7 @@ import { CatalogError, CatalogLoading } from '../../components/common/CatalogSta
 import ProductCard from '../../components/storefront/ProductCard.jsx'
 import SectionLink from '../../components/common/SectionLink.jsx'
 import { motionTransitions } from '../../utils/motion.js'
-import { getCategoryName } from '../../utils/catalog.js'
+import { getCategoryName, isProductAvailable } from '../../utils/catalog.js'
 import { formatPrice } from '../../utils/formatters.js'
 import { createWhatsAppOrderUrl } from '../../utils/whatsapp.js'
 import useCatalogResource from '../../hooks/useCatalogResource.js'
@@ -17,12 +17,43 @@ import {
   fetchRelatedProducts,
 } from '../../services/catalogService.js'
 
+async function copyTextToClipboard(text) {
+  let clipboardWriteError
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return
+    }
+  } catch (error) {
+    clipboardWriteError = error
+  }
+
+  const textArea = document.createElement('textarea')
+  textArea.value = text
+  textArea.setAttribute('readonly', '')
+  textArea.style.position = 'fixed'
+  textArea.style.opacity = '0'
+  document.body.append(textArea)
+  textArea.select()
+  let copied
+  try {
+    copied = document.execCommand('copy')
+  } finally {
+    textArea.remove()
+  }
+
+  if (!copied) {
+    throw clipboardWriteError ?? new Error('Clipboard access is unavailable.')
+  }
+}
+
 function ProductDetailPage() {
   const { productId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
   const shouldReduceMotion = useReducedMotion()
   const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const [shareFeedback, setShareFeedback] = useState('')
   const { data, error, isLoading } = useCatalogResource(
     async () => {
       const [categories, product] = await Promise.all([
@@ -61,6 +92,31 @@ function ProductDetailPage() {
     navigate('/shop', { replace: true })
   }
 
+  async function handleShare() {
+    const productUrl = window.location.href
+    setShareFeedback('')
+
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: product.name,
+          text: product.name,
+          url: productUrl,
+        })
+        return
+      } catch (error) {
+        if (error?.name === 'AbortError') return
+      }
+    }
+
+    try {
+      await copyTextToClipboard(productUrl)
+      setShareFeedback('Link copied')
+    } catch {
+      setShareFeedback('Unable to share this link. Please try again.')
+    }
+  }
+
   if (isLoading) {
     return <CatalogLoading label="Loading product" />
   }
@@ -88,6 +144,7 @@ function ProductDetailPage() {
 
   const images = [product.image, ...(product.images ?? [])]
   const selectedImage = images[activeImageIndex] ?? product.image
+  const isAvailable = isProductAvailable(product)
   const isOnSale = product.originalPrice > product.price
 
   return (
@@ -134,15 +191,33 @@ function ProductDetailPage() {
 
           <div className="detail-copy">
             <p className="eyebrow">A considered beauty edit</p>
-            <h1 id="product-title">{product.name}</h1>
+            <div className="detail-title-row">
+              <h1 id="product-title">{product.name}</h1>
+              <div className="detail-share-action">
+                <button
+                  className="detail-share-button"
+                  type="button"
+                  aria-label={`Share ${product.name}`}
+                  onClick={handleShare}
+                >
+                  <Share2 aria-hidden="true" size={16} />
+                  <span>Share</span>
+                </button>
+                {shareFeedback && (
+                  <span className="detail-share-feedback" role="status" aria-live="polite">
+                    {shareFeedback}
+                  </span>
+                )}
+              </div>
+            </div>
             {isOnSale && <span className="product-badge detail-sale-badge">Sale</span>}
             <div className="detail-prices">
               <span>{formatPrice(product.price)}</span>
               {isOnSale && <del>{formatPrice(product.originalPrice)}</del>}
             </div>
             <p className="detail-description">{product.description}</p>
-            <p className={`availability${product.isAvailable ? '' : ' is-unavailable'}`}>
-              {product.isAvailable ? (
+            <p className={`availability${isAvailable ? '' : ' is-unavailable'}`}>
+              {isAvailable ? (
                 <>
                   <Check aria-hidden="true" size={17} /> Available
                 </>
@@ -158,11 +233,6 @@ function ProductDetailPage() {
                 {getCategoryName(product.categoryId, categories)}
               </SectionLink>
             </p>
-            {Number.isFinite(product.displayOrder) && (
-              <p className="detail-display-order">
-                <strong>{product.displayOrder} Sold</strong>
-              </p>
-            )}
             {product.stockIndicatorEnabled &&
               Number.isInteger(product.stockQuantity) &&
               product.stockQuantity >= 0 && (
@@ -173,7 +243,7 @@ function ProductDetailPage() {
                   {product.stockQuantity} left
                 </p>
               )}
-            {product.isAvailable ? (
+            {isAvailable ? (
               <a
                 className="button button--primary whatsapp-order-button"
                 href={createWhatsAppOrderUrl(product)}

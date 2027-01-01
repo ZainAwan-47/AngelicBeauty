@@ -1,4 +1,5 @@
 import { supabase, supabaseConfigurationError } from '../lib/supabaseClient.js'
+import { isProductAvailable } from '../utils/catalog.js'
 
 const cache = new Map()
 const cacheDuration = 60 * 1000
@@ -145,7 +146,7 @@ export async function fetchFeaturedProducts() {
   return products.filter(
     (product) =>
       product.isFeatured &&
-      product.isAvailable &&
+      isProductAvailable(product) &&
       product.isVisible,
   )
 }
@@ -213,7 +214,7 @@ export async function fetchRelatedProducts(product) {
     (item) =>
       item.id !== product.id &&
       item.categoryId === product.categoryId &&
-      item.isAvailable &&
+      isProductAvailable(item) &&
       item.isVisible,
   )
 }
@@ -261,7 +262,7 @@ export async function fetchPublicHomepageSections() {
   const products = await fetchVisibleProducts()
   const eligible = new Map(
     products
-      .filter((product) => product.isAvailable && product.isVisible)
+      .filter((product) => isProductAvailable(product) && product.isVisible)
       .map((product) => [product.id, product]),
   )
 

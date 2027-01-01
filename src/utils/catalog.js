@@ -2,6 +2,11 @@ export function getCategoryName(categoryId, categories) {
   return categories.find((category) => category.id === categoryId)?.name ?? 'Category unavailable'
 }
 
+export function isProductAvailable(product) {
+  return product.isAvailable &&
+    !(product.stockIndicatorEnabled && product.stockQuantity === 0)
+}
+
 export function matchesProductSearch(product, categories, query) {
   const normalizedQuery = query.trim().toLocaleLowerCase()
   if (!normalizedQuery) {

@@ -5,7 +5,7 @@ import { Link, useLocation } from 'react-router-dom'
 import Container from '../common/Container.jsx'
 import { motionTransitions } from '../../utils/motion.js'
 import { formatPrice } from '../../utils/formatters.js'
-import { getCategoryName } from '../../utils/catalog.js'
+import { getCategoryName, isProductAvailable } from '../../utils/catalog.js'
 import createProductNavigationState from '../../utils/productNavigation.js'
 
 const autoplayDelay = 6500
@@ -15,7 +15,7 @@ function selectBannerProducts(products, count) {
     (product) =>
       product.isVisible &&
       product.isBannerEligible &&
-      product.isAvailable,
+      isProductAvailable(product),
   )
 
   for (let index = eligibleProducts.length - 1; index > 0; index -= 1) {

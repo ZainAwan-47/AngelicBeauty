@@ -3,12 +3,13 @@ import { ArrowUpRight, Flame, Sparkles, Star, Tag, TrendingUp } from 'lucide-rea
 import { Link, useLocation } from 'react-router-dom'
 import { motionTransitions } from '../../utils/motion.js'
 import { formatPrice } from '../../utils/formatters.js'
-import { getCategoryName } from '../../utils/catalog.js'
+import { getCategoryName, isProductAvailable } from '../../utils/catalog.js'
 import createProductNavigationState from '../../utils/productNavigation.js'
 
 function ProductCard({ product, categories, index = 0 }) {
   const shouldReduceMotion = useReducedMotion()
   const location = useLocation()
+  const isAvailable = isProductAvailable(product)
   const isOnSale = product.originalPrice > product.price
   const manualBadgeIcons = {
     flame: Flame,
@@ -60,12 +61,12 @@ function ProductCard({ product, categories, index = 0 }) {
             }}
           />
           <div className="product-badges">
-            {ManualBadgeIcon ? (
+            {!isAvailable ? (
+              <span className="product-badge product-badge--unavailable">Sold out</span>
+            ) : ManualBadgeIcon ? (
               <span className="product-badge product-badge--manual" aria-label={`${product.manualBadgeIcon} badge`}>
                 <ManualBadgeIcon aria-hidden="true" size={14} />
               </span>
-            ) : !product.isAvailable ? (
-              <span className="product-badge product-badge--unavailable">Sold out</span>
             ) : isOnSale ? (
               <span className="product-badge">Sale</span>
             ) : product.isFeatured ? (
@@ -90,9 +91,9 @@ function ProductCard({ product, categories, index = 0 }) {
           </div>
         </div>
         <span
-          className={`product-card-availability${product.isAvailable ? '' : ' is-unavailable'}`}
+          className={`product-card-availability${isAvailable ? '' : ' is-unavailable'}`}
         >
-          {product.isAvailable ? 'Available' : 'Sold out'}
+          {isAvailable ? 'Available' : 'Sold out'}
         </span>
         {product.stockIndicatorEnabled &&
           Number.isInteger(product.stockQuantity) &&
