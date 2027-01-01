@@ -2612,3 +2612,251 @@
     grid-column: 1;
   }
 }
+
+@media (max-width: 48rem) {
+  .admin-tabs {
+    overflow-x: auto;
+  }
+
+  .admin-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .admin-table-wrap {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .admin-table,
+  .admin-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .admin-table td {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .admin-table td:first-child {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+
+  .admin-table td:nth-child(2) {
+    grid-column: 1 / -1;
+    padding-right: 3rem;
+  }
+
+  .admin-product-cell {
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .admin-product-cell img,
+  .admin-product-cell .admin-image-placeholder {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .admin-product-cell > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table td:nth-child(3),
+  .admin-table td:nth-child(4),
+  .admin-table td:nth-child(5),
+  .admin-table td:nth-child(6) {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+  }
+
+  .admin-table td:nth-child(3)::before,
+  .admin-table td:nth-child(4)::before,
+  .admin-table td:nth-child(5)::before,
+  .admin-table td:nth-child(6)::before {
+    color: var(--color-muted);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .admin-table td:nth-child(3)::before {
+    content: 'Category';
+  }
+
+  .admin-table td:nth-child(4)::before {
+    content: 'Price';
+  }
+
+  .admin-table td:nth-child(5)::before {
+    content: 'Status';
+  }
+
+  .admin-table td:nth-child(6)::before {
+    content: 'Order';
+  }
+
+  .admin-table td:nth-child(7) {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-2);
+  }
+
+  .admin-table td:nth-child(7) .admin-row-actions {
+    justify-content: flex-end;
+  }
+
+  .admin-table td:nth-child(7) .admin-row-actions button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .admin-modal-backdrop {
+    place-items: start center;
+    padding: var(--space-2);
+  }
+
+  .admin-modal {
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .homepage-manager-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .homepage-section-modal {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .homepage-section-modal .admin-modal-heading h2 {
+    font-size: 1.75rem;
+  }
+
+  .homepage-section-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .homepage-icon-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .homepage-picker-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .homepage-picker-filters > * {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .homepage-picker-filters > .admin-search {
+    grid-column: 1 / -1;
+  }
+
+  .homepage-picker-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .homepage-picker-list,
+  .homepage-picker-selected {
+    min-width: 0;
+  }
+
+  .homepage-picker-list > button {
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+
+  .homepage-picker-list > button img {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .homepage-picker-list > button span:nth-child(2),
+  .homepage-picker-selected > div strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .homepage-picker-selected > div {
+    grid-template-columns: 1.25rem 2.5rem minmax(0, 1fr) repeat(3, 2.25rem);
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .homepage-picker-selected > div img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .homepage-picker-selected > div button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .homepage-section-modal .admin-modal-actions {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    justify-content: stretch;
+    gap: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-white);
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .homepage-section-modal .admin-modal-actions .button {
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 25rem) {
+  .homepage-picker-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 23rem) {
+  .homepage-picker-selected > div {
+    grid-template-columns: 1.25rem minmax(0, 1fr) repeat(3, 2rem);
+  }
+
+  .homepage-picker-selected > div img {
+    display: none;
+  }
+
+  .homepage-picker-selected > div button {
+    width: 2rem;
+    height: 2rem;
+  }
+}
